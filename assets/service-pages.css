@@ -48,6 +48,10 @@ img{display:block;max-width:100%}
 .step h3{font-size:1.05rem;margin-bottom:6px}
 .step p{margin:0;color:var(--muted);font-size:.9rem}
 .article-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.category-nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:-18px 0 34px}
+.category-nav a{padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-family:"Kanit";font-size:.9rem}
+.category-nav a:hover,.category-nav a[aria-current="true"]{color:#fff;border-color:var(--brand);background:var(--brand)}
+.article-card .category{display:inline-flex;margin-bottom:8px;padding:4px 10px;border-radius:999px;background:#fdecef;color:var(--brand);font-family:"Kanit";font-size:.78rem}
 .article-card{overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:18px;transition:.2s}
 .article-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 .article-card img{width:100%;aspect-ratio:16/9;object-fit:cover}
@@ -63,6 +67,8 @@ img{display:block;max-width:100%}
 .article-body h2{font-size:1.65rem;margin:38px 0 12px;padding-top:8px}.article-body h2:first-child{margin-top:0}
 .article-body h3{font-size:1.2rem;margin:26px 0 8px}.article-body p{margin:0 0 16px;color:#374151}.article-body ul,.article-body ol{margin:0 0 20px;padding-left:24px;color:#374151}.article-body li{margin-bottom:8px}
 .article-body a{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.service-next{padding:22px 24px;margin:28px 0 8px;border:1px solid #f4b8c2;border-radius:16px;background:#fff7f8}
+.service-next strong{display:block;font-family:"Kanit";font-size:1.12rem;color:var(--brand);margin-bottom:5px}
 .note,.warning{padding:18px 20px;margin:22px 0;border-radius:14px}.note{background:#eef6ff;border:1px solid #c9e1ff}.warning{background:#fff7e8;border:1px solid #f4d28a}
 .article-meta{margin-top:12px;color:var(--muted);font-size:.88rem}
 .cta{padding:46px;border-radius:26px;color:#fff;text-align:center;background:linear-gradient(135deg,var(--brand),#ff7548)}
