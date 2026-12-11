@@ -19,9 +19,11 @@ export async function onRequestPost({ request, env }) {
   if (file.size > 8 * 1024 * 1024) return json({ error: "รูปภาพต้องมีขนาดไม่เกิน 8 MB" }, 400);
   const page = cleanText(form.get("page"), 80).replace(/[^a-z0-9-]/gi, "-") || "page";
   const key = `${page}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
-  await env.SITE_MEDIA.put(key, file.stream(), {
-    httpMetadata: { contentType: file.type, cacheControl: "public, max-age=31536000, immutable" },
-    customMetadata: { originalName: cleanText(file.name, 180) },
+  await env.SITE_MEDIA.put(key, await file.arrayBuffer(), {
+    metadata: {
+      contentType: file.type,
+      originalName: cleanText(file.name, 180),
+    },
   });
   return json({ ok: true, key, url: `/media/${key}` });
 }

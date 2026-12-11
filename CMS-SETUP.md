@@ -3,7 +3,7 @@
 ระบบหลังบ้านอยู่ที่ `/admin/` และทำงานบน Cloudflare Pages Functions โดยใช้:
 
 - KV binding ชื่อ `SITE_CONTENT` สำหรับข้อความ ตารางบริการ ประวัติการแก้ไข และการจำกัดการลองรหัสผ่าน
-- R2 binding ชื่อ `SITE_MEDIA` สำหรับรูปภาพ
+- KV binding ชื่อ `SITE_MEDIA` สำหรับรูปภาพที่ระบบย่อแล้ว
 - Secret `ADMIN_PASSWORD` สำหรับรหัสผ่านผู้ดูแล
 - Secret `SESSION_SECRET` สำหรับเซ็นคุกกี้เข้าสู่ระบบ
 
@@ -12,7 +12,7 @@
 ใน Cloudflare Dashboard เปิดโปรเจกต์ Pages ของเว็บไซต์ แล้วไปที่ **Settings > Bindings**:
 
 1. เพิ่ม KV namespace binding โดยตั้งชื่อตัวแปรว่า `SITE_CONTENT`
-2. เพิ่ม R2 bucket binding โดยตั้งชื่อตัวแปรว่า `SITE_MEDIA`
+2. เพิ่ม KV namespace binding อีกชุด โดยตั้งชื่อตัวแปรว่า `SITE_MEDIA`
 3. ไปที่ **Settings > Environment variables** และเพิ่มค่าลับ `ADMIN_PASSWORD`
 4. เพิ่มค่าลับ `SESSION_SECRET` เป็นข้อความสุ่มยาวอย่างน้อย 32 ตัวอักษร
 5. ตั้งค่าทั้ง Production และ Preview ตามที่ต้องการใช้งาน แล้ว Deploy ใหม่
