@@ -12,3 +12,19 @@ binding = "SITE_MEDIA"
 id = "534d947820124440bf7862b3b52e1ce3"
 
 [env.production]
+
+[[env.production.kv_namespaces]]
+binding = "SITE_CONTENT"
+id = "4f02e08a51104c5abb8c2ce7685f0ff4"
+
+[[env.production.kv_namespaces]]
+binding = "SITE_MEDIA"
+id = "534d947820124440bf7862b3b52e1ce3"
+
+[[env.preview.kv_namespaces]]
+binding = "SITE_CONTENT"
+id = "4f02e08a51104c5abb8c2ce7685f0ff4"
+
+[[env.preview.kv_namespaces]]
+binding = "SITE_MEDIA"
+id = "534d947820124440bf7862b3b52e1ce3"
