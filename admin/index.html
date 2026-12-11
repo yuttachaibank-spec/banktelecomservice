@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>หลังบ้านเว็บไซต์ | ใหญ่ไอทีเซอร์วิส</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css?v=1">
+</head>
+<body>
+  <main class="shell">
+    <header class="app-header">
+      <div class="brand-mark">🔧</div>
+      <div><strong>หลังบ้านใหญ่ไอที</strong><span>อัปเดตเว็บไซต์จากมือถือ</span></div>
+    </header>
+
+    <section class="panel login-panel" id="loginPanel">
+      <span class="badge">🔒 เฉพาะผู้ดูแล</span>
+      <h1>เข้าสู่ระบบ</h1>
+      <p>ใช้รหัสผ่านผู้ดูแลเว็บไซต์ ข้อมูลจะถูกส่งผ่านการเชื่อมต่อ HTTPS เท่านั้น</p>
+      <form id="loginForm">
+        <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="กรอกรหัสผ่าน"></label>
+        <button class="button primary wide" type="submit">เข้าสู่หลังบ้าน</button>
+      </form>
+      <div class="setup-warning hidden" id="setupWarning">ระบบหลังบ้านยังเชื่อม Cloudflare ไม่ครบ กรุณาตั้งค่าพื้นที่จัดเก็บและรหัสลับก่อนใช้งาน</div>
+    </section>
+
+    <section class="hidden" id="editorApp">
+      <div class="toolbar">
+        <label class="page-picker">เลือกหน้าที่ต้องการแก้ไข
+          <select id="pageSelect">
+            <option value="/">หน้าแรก</option>
+            <option value="/iphone-repair/">บริการซ่อม iPhone</option>
+            <option value="/ipad-repair/">บริการซ่อม iPad</option>
+            <option value="/macbook-repair/">บริการซ่อม MacBook</option>
+            <option value="/apple-watch-airpods/">Apple Watch และ AirPods</option>
+          </select>
+        </label>
+        <button class="button ghost" id="logoutButton" type="button">ออกจากระบบ</button>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite">กำลังโหลดข้อมูล…</div>
+
+      <form id="contentForm">
+        <section class="panel">
+          <div class="section-title"><span>1</span><div><h2>ข้อมูลสำหรับ Google</h2><p>ข้อความส่วนนี้ช่วยให้ลูกค้าค้นหาเว็บไซต์เจอ</p></div></div>
+          <label>ชื่อหน้าบน Google <small id="titleCount">0/180</small><input id="seoTitle" maxlength="180" required></label>
+          <label>คำอธิบายหน้า <small id="metaCount">0/320</small><textarea id="metaDescription" maxlength="320" rows="4" required></textarea></label>
+        </section>
+
+        <section class="panel">
+          <div class="section-title"><span>2</span><div><h2>ข้อความด้านบนของหน้า</h2><p>ลูกค้าจะเห็นทันทีเมื่อเปิดหน้าเว็บ</p></div></div>
+          <label>ป้ายข้อความสั้น<input id="kicker" maxlength="120" placeholder="เช่น บริการซ่อม iPhone กำแพงเพชร"></label>
+          <label>หัวข้อใหญ่<input id="heroTitle" maxlength="180" required></label>
+          <label>คำที่ต้องการเน้นสีแดง<input id="highlightText" maxlength="60" placeholder="เช่น iPhone"></label>
+          <label>รายละเอียดบริการ<textarea id="lead" maxlength="700" rows="5" required></textarea></label>
+        </section>
+
+        <section class="panel">
+          <div class="section-title"><span>3</span><div><h2>รูปภาพหลัก</h2><p>ระบบจะย่อภาพและแปลงเป็น WebP ให้อัตโนมัติ</p></div></div>
+          <div class="image-preview"><img id="imagePreview" alt="ตัวอย่างรูปภาพหลัก"><span id="imageEmpty">ยังไม่มีรูปตัวอย่าง</span></div>
+          <label class="file-button">เลือกรูปใหม่จากมือถือ<input id="heroImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+          <label>คำอธิบายรูปสำหรับ Google<input id="imageAlt" maxlength="180" placeholder="อธิบายว่าในรูปคืออะไรและถ่ายที่ไหน"></label>
+          <p class="hint">แนะนำภาพแนวนอน คมชัด และเป็นภาพงานจริงของร้าน ขนาดไม่เกิน 8 MB</p>
+        </section>
+
+        <section class="panel hidden" id="servicesPanel">
+          <div class="section-title"><span>4</span><div><h2>ตารางบริการซ่อม</h2><p>แก้ชื่อบริการ ราคา เวลา และการรับประกัน</p></div></div>
+          <div id="serviceRows" class="service-rows"></div>
+          <button class="button secondary" id="addRowButton" type="button">＋ เพิ่มรายการบริการ</button>
+        </section>
+
+        <div class="publish-bar">
+          <button class="button preview" id="previewButton" type="button">ดูหน้าเว็บ</button>
+          <button class="button primary" id="saveButton" type="submit">บันทึกและเผยแพร่</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <template id="rowTemplate">
+    <article class="service-row">
+      <div class="row-heading"><strong>รายการบริการ</strong><button type="button" class="remove-row" aria-label="ลบรายการ">ลบ</button></div>
+      <label>บริการ<input data-field="service" maxlength="120"></label>
+      <div class="two-cols"><label>ราคา<input data-field="price" maxlength="100"></label><label>เวลา<input data-field="time" maxlength="100"></label></div>
+      <label>การรับประกัน<input data-field="warranty" maxlength="120"></label>
+    </article>
+  </template>
+  <script type="module" src="./admin.js?v=1"></script>
+</body>
+</html>
+
