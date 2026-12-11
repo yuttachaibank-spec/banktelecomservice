@@ -4,6 +4,9 @@ const editorApp = $("#editorApp");
 const statusBox = $("#status");
 const rowTemplate = $("#rowTemplate");
 let storedImage = null;
+let storedArticleImage = null;
+let currentArticle = null;
+let articleSlugTouched = false;
 
 function setStatus(message, type = "") {
   statusBox.textContent = message;
@@ -108,6 +111,25 @@ async function uploadSelectedImage(path) {
   return { key: result.key, url: result.url, alt: $("#imageAlt").value.trim() };
 }
 
+function showArticleImage(url) {
+  const preview = $("#articleImagePreviewBox");
+  if (!url) { preview.classList.remove("has-image"); return; }
+  $("#articleImagePreview").src = url;
+  preview.classList.add("has-image");
+}
+
+async function uploadArticleImage(slug) {
+  const selected = $("#articleImageFile").files[0];
+  if (!selected) return storedArticleImage;
+  setStatus("กำลังย่อและอัปโหลดรูปบทความ…");
+  const optimized = await optimizeImage(selected);
+  const form = new FormData();
+  form.append("file", optimized);
+  form.append("page", `article-${slug}`);
+  const result = await api("/api/admin/media", { method: "POST", body: form });
+  return { key: result.key, url: result.url, alt: $("#articleImageAlt").value.trim() };
+}
+
 function collectRows() {
   return [...document.querySelectorAll(".service-row")].map((row) => ({
     service: row.querySelector('[data-field="service"]').value.trim(),
@@ -160,6 +182,126 @@ async function checkSession() {
   }
 }
 
+function slugify(value) {
+  return value.normalize("NFKC").toLowerCase().trim()
+    .replace(/[^\p{L}\p{N}-]+/gu, "-").replace(/-{2,}/g, "-").replace(/^-|-$/g, "").slice(0, 100);
+}
+
+function switchMode(mode) {
+  const articles = mode === "articles";
+  $("#pageModeButton").classList.toggle("active", !articles);
+  $("#articleModeButton").classList.toggle("active", articles);
+  $("#contentForm").classList.toggle("hidden", articles);
+  $("#articleEditor").classList.toggle("hidden", !articles);
+  $("#pagePickerLabel").classList.toggle("hidden", articles);
+  if (articles) loadArticleList().catch((error) => setStatus(error.message, "error"));
+  else loadPage().catch((error) => setStatus(error.message, "error"));
+}
+
+function renderArticleList(items) {
+  const list = $("#articleList");
+  list.innerHTML = "";
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "article-empty";
+    empty.textContent = "ยังไม่มีบทความที่เพิ่มผ่านหลังบ้าน กด “บทความใหม่” เพื่อเริ่มเขียน";
+    list.append(empty);
+    return;
+  }
+  for (const item of items) {
+    const row = document.createElement("article");
+    row.className = "article-list-item";
+    const image = document.createElement("img");
+    image.src = item.heroImage?.url || "/images/iphone-board-repair-thakhunram-kamphaengphet.webp";
+    image.alt = "";
+    const copy = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+    const meta = document.createElement("span");
+    meta.textContent = `${item.category || "บทความ"} • /articles/${item.slug}/`;
+    copy.append(title, meta);
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "แก้ไข";
+    edit.addEventListener("click", () => loadArticle(item.slug).catch((error) => setStatus(error.message, "error")));
+    row.append(image, copy, edit);
+    list.append(row);
+  }
+}
+
+async function loadArticleList() {
+  setStatus("กำลังอ่านรายการบทความ…");
+  const result = await api("/api/admin/articles");
+  renderArticleList(result.articles || []);
+  setStatus("พร้อมเพิ่มหรือแก้ไขบทความ", "success");
+}
+
+function fillArticleForm(article = null) {
+  currentArticle = article;
+  storedArticleImage = article?.heroImage || null;
+  articleSlugTouched = Boolean(article);
+  $("#articleTitle").value = article?.title || "";
+  $("#articleSlug").value = article?.slug || "";
+  $("#articleSlug").readOnly = Boolean(article);
+  $("#articleCategory").value = article?.category || "คำแนะนำการซ่อม";
+  $("#articleExcerpt").value = article?.excerpt || "";
+  $("#articleMeta").value = article?.metaDescription || "";
+  $("#articleBody").value = article?.body || "";
+  $("#articleServicePath").value = article?.servicePath || "/iphone-repair/";
+  $("#articleImageAlt").value = article?.heroImage?.alt || "";
+  $("#articleImageFile").value = "";
+  showArticleImage(article?.heroImage?.url || "");
+  $("#articleForm").classList.remove("hidden");
+  $("#articleTitle").focus();
+  $("#articleForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function loadArticle(slug) {
+  setStatus("กำลังเปิดบทความ…");
+  const result = await api(`/api/admin/articles?slug=${encodeURIComponent(slug)}`);
+  if (!result.article) throw new Error("ไม่พบบทความนี้");
+  fillArticleForm(result.article);
+  setStatus("พร้อมแก้ไขบทความ", "success");
+}
+
+async function saveArticle(event) {
+  event.preventDefault();
+  const button = $("#saveArticleButton");
+  button.disabled = true;
+  try {
+    const slug = slugify($("#articleSlug").value);
+    if (!slug) throw new Error("กรุณากำหนด URL บทความ");
+    $("#articleSlug").value = slug;
+    const heroImage = await uploadArticleImage(slug);
+    if (heroImage) heroImage.alt = $("#articleImageAlt").value.trim();
+    setStatus("กำลังบันทึกและเผยแพร่บทความ…");
+    const result = await api("/api/admin/articles", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        slug,
+        title: $("#articleTitle").value,
+        category: $("#articleCategory").value,
+        excerpt: $("#articleExcerpt").value,
+        metaDescription: $("#articleMeta").value,
+        body: $("#articleBody").value,
+        servicePath: $("#articleServicePath").value,
+        heroImage,
+        publishedAt: currentArticle?.publishedAt,
+      }),
+    });
+    currentArticle = result.article;
+    storedArticleImage = result.article.heroImage;
+    $("#articleSlug").readOnly = true;
+    await loadArticleList();
+    setStatus("เผยแพร่บทความสำเร็จแล้ว", "success");
+  } catch (error) {
+    setStatus(error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
 $("#loginForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = event.submitter;
@@ -181,6 +323,26 @@ $("#logoutButton").addEventListener("click", async () => {
   location.reload();
 });
 $("#pageSelect").addEventListener("change", () => loadPage().catch((error) => setStatus(error.message, "error")));
+$("#pageModeButton").addEventListener("click", () => switchMode("pages"));
+$("#articleModeButton").addEventListener("click", () => switchMode("articles"));
+$("#newArticleButton").addEventListener("click", () => { fillArticleForm(); setStatus("กำลังเขียนบทความใหม่"); });
+$("#articleForm").addEventListener("submit", saveArticle);
+$("#articleTitle").addEventListener("input", () => {
+  if (!articleSlugTouched && !currentArticle) $("#articleSlug").value = slugify($("#articleTitle").value);
+});
+$("#articleSlug").addEventListener("input", () => { articleSlugTouched = true; });
+$("#articleExcerpt").addEventListener("input", () => {
+  if (!$("#articleMeta").value.trim()) $("#articleMeta").value = $("#articleExcerpt").value;
+});
+$("#articlePreviewButton").addEventListener("click", () => {
+  const slug = slugify($("#articleSlug").value);
+  if (!slug || !currentArticle) return setStatus("กรุณาบันทึกบทความก่อนเปิดดู", "error");
+  window.open(`/articles/${encodeURIComponent(slug)}/?preview=${Date.now()}`, "_blank", "noopener");
+});
+$("#articleImageFile").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  if (file) showArticleImage(URL.createObjectURL(file));
+});
 $("#addRowButton").addEventListener("click", () => addServiceRow());
 $("#contentForm").addEventListener("submit", saveContent);
 $("#previewButton").addEventListener("click", () => window.open(`${$("#pageSelect").value}?preview=${Date.now()}`, "_blank", "noopener"));

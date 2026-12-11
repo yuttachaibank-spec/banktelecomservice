@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./admin.css?v=1">
+  <link rel="stylesheet" href="./admin.css?v=2">
 </head>
 <body>
   <main class="shell">
@@ -29,14 +29,19 @@
     </section>
 
     <section class="hidden" id="editorApp">
+      <nav class="mode-tabs" aria-label="เลือกประเภทข้อมูล">
+        <button class="mode-tab active" id="pageModeButton" type="button">แก้ไขหน้าเว็บ</button>
+        <button class="mode-tab" id="articleModeButton" type="button">เขียนบทความ</button>
+      </nav>
       <div class="toolbar">
-        <label class="page-picker">เลือกหน้าที่ต้องการแก้ไข
+        <label class="page-picker" id="pagePickerLabel">เลือกหน้าที่ต้องการแก้ไข
           <select id="pageSelect">
             <option value="/">หน้าแรก</option>
             <option value="/iphone-repair/">บริการซ่อม iPhone</option>
             <option value="/ipad-repair/">บริการซ่อม iPad</option>
             <option value="/macbook-repair/">บริการซ่อม MacBook</option>
             <option value="/apple-watch-airpods/">Apple Watch และ AirPods</option>
+            <option value="/articles/">หน้ารวมบทความ</option>
           </select>
         </label>
         <button class="button ghost" id="logoutButton" type="button">ออกจากระบบ</button>
@@ -78,6 +83,49 @@
           <button class="button primary" id="saveButton" type="submit">บันทึกและเผยแพร่</button>
         </div>
       </form>
+
+      <section class="hidden" id="articleEditor">
+        <section class="panel article-list-panel">
+          <div class="article-list-head"><div><h2>บทความที่เพิ่มผ่านหลังบ้าน</h2><p>เลือกแก้ไขบทความเดิม หรือสร้างบทความใหม่</p></div><button class="button secondary" id="newArticleButton" type="button">＋ บทความใหม่</button></div>
+          <div class="article-list" id="articleList"><p class="hint">กำลังโหลดรายการ…</p></div>
+        </section>
+
+        <form class="hidden" id="articleForm">
+          <section class="panel">
+            <div class="section-title"><span>1</span><div><h2>หัวข้อและ URL</h2><p>ตั้งชื่อให้ตรงกับอาการที่ลูกค้าค้นหา</p></div></div>
+            <label>ชื่อบทความ<input id="articleTitle" maxlength="180" required placeholder="เช่น iPhone ชาร์จไม่เข้า เกิดจากอะไร?"></label>
+            <label>URL บทความ<input id="articleSlug" maxlength="100" required placeholder="iphone-not-charging-kamphaengphet"><small class="field-note">ใช้ตัวอักษร ตัวเลข และขีดกลาง</small></label>
+            <label>หมวดหมู่<input id="articleCategory" maxlength="80" placeholder="เช่น iPhone / แบตเตอรี่ / คู่มือฉุกเฉิน"></label>
+            <label>คำโปรยสั้น<textarea id="articleExcerpt" maxlength="320" rows="3" required placeholder="สรุปคำตอบสำคัญให้จบใน 2–3 บรรทัด"></textarea></label>
+            <label>คำอธิบายสำหรับ Google<textarea id="articleMeta" maxlength="320" rows="3" required></textarea></label>
+          </section>
+
+          <section class="panel">
+            <div class="section-title"><span>2</span><div><h2>รูปภาพบทความ</h2><p>ระบบย่อและแปลงเป็น WebP ให้อัตโนมัติ</p></div></div>
+            <div class="image-preview" id="articleImagePreviewBox"><img id="articleImagePreview" alt="ตัวอย่างภาพบทความ"><span>ยังไม่มีรูปตัวอย่าง</span></div>
+            <label class="file-button">เลือกรูปบทความจากมือถือ<input id="articleImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+            <label>คำอธิบายรูปสำหรับ Google<input id="articleImageAlt" maxlength="180" placeholder="อธิบายภาพ อุปกรณ์ และพื้นที่ให้บริการ"></label>
+          </section>
+
+          <section class="panel">
+            <div class="section-title"><span>3</span><div><h2>เนื้อหาบทความ</h2><p>เว้นบรรทัดเพื่อขึ้นย่อหน้า ใช้ ## สำหรับหัวข้อ และ - สำหรับรายการ</p></div></div>
+            <label>เนื้อหา<textarea id="articleBody" class="article-body-input" rows="18" required placeholder="ย่อหน้าแรกควรสรุปคำตอบให้ชัดเจน\n\n## สาเหตุที่พบบ่อย\n- สาเหตุข้อที่หนึ่ง\n- สาเหตุข้อที่สอง\n\n## ควรทำอย่างไร\nคำแนะนำจากช่าง..."></textarea></label>
+            <label>เชื่อมไปยังหน้าบริการ
+              <select id="articleServicePath">
+                <option value="/iphone-repair/">บริการซ่อม iPhone</option>
+                <option value="/ipad-repair/">บริการซ่อม iPad</option>
+                <option value="/macbook-repair/">บริการซ่อม MacBook</option>
+                <option value="/apple-watch-airpods/">Apple Watch และ AirPods</option>
+                <option value="/installment-lock-help/">เครื่องติดรายเดือน</option>
+              </select>
+            </label>
+          </section>
+          <div class="publish-bar">
+            <button class="button preview" id="articlePreviewButton" type="button">ดูบทความ</button>
+            <button class="button primary" id="saveArticleButton" type="submit">บันทึกและเผยแพร่</button>
+          </div>
+        </form>
+      </section>
     </section>
   </main>
   <template id="rowTemplate">
@@ -88,7 +136,7 @@
       <label>การรับประกัน<input data-field="warranty" maxlength="120"></label>
     </article>
   </template>
-  <script type="module" src="./admin.js?v=1"></script>
+  <script type="module" src="./admin.js?v=2"></script>
 </body>
 </html>
 

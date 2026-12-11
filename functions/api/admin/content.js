@@ -1,7 +1,7 @@
 import { isAuthenticated } from "../../lib/auth.js";
 import { cleanText, json, sameOrigin } from "../../lib/http.js";
 
-const ALLOWED_PATHS = new Set(["/", "/iphone-repair/", "/ipad-repair/", "/macbook-repair/", "/apple-watch-airpods/"]);
+const ALLOWED_PATHS = new Set(["/", "/iphone-repair/", "/ipad-repair/", "/macbook-repair/", "/apple-watch-airpods/", "/articles/"]);
 
 function normalizePath(value) {
   const path = String(value || "/").split("?")[0];
