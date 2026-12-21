@@ -95,15 +95,15 @@ export async function readPackage(request) {
 }
 
 export async function isSeoAgent(request, env) {
-  const token = env.SEO_AGENT_TOKEN;
-  if (typeof token !== "string" || token.length < 32) return false;
+  // Store only the SHA-256 verifier on Pages; the bearer secret stays in the private client.
+  const verifier = env.SEO_AGENT_TOKEN_SHA256;
+  if (typeof verifier !== "string" || !/^[a-f0-9]{64}$/.test(verifier)) return false;
   const supplied = request.headers.get("authorization") || "";
-  if (!supplied.startsWith("Bearer ") || supplied.length > 1024) return false;
-  const encoder = new TextEncoder();
-  const [a, b] = await Promise.all([crypto.subtle.digest("SHA-256", encoder.encode(supplied.slice(7))), crypto.subtle.digest("SHA-256", encoder.encode(token))]);
+  if (!/^Bearer [a-f0-9]{64}$/.test(supplied)) return false;
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(supplied.slice(7))));
+  const expected = Uint8Array.from(verifier.match(/../g), (pair) => parseInt(pair, 16));
   let different = 0;
-  const av = new Uint8Array(a), bv = new Uint8Array(b);
-  for (let i = 0; i < av.length; i++) different |= av[i] ^ bv[i];
+  for (let i = 0; i < digest.length; i++) different |= digest[i] ^ expected[i];
   return different === 0;
 }
 

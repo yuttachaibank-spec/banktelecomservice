@@ -43,7 +43,7 @@
 
 1. ให้ AI สร้างแพ็ก JSON ตามสัญญาข้อมูลด้านล่าง (ภาพจริง แปลง WebP ล่วงหน้า ไม่เกิน 1 MB/ภาพ จำนวน 1–2 ภาพ)
 2. ผู้ดูแลสามารถนำเข้าไฟล์ .json ได้ทันทีในหลังบ้าน โดยไม่ต้องตั้งค่า token
-3. สำหรับการส่งจาก Agent ผ่าน API ให้สร้าง token สุ่มยาวอย่างน้อย 32 ตัวอักษรในตัวจัดการรหัสผ่าน ตั้ง Cloudflare Pages secret ชื่อ `SEO_AGENT_TOKEN` ใน Preview ก่อน (แยกจาก Production) แล้ว Deploy ใหม่ ห้ามใส่ token ใน Git, URL, แชท หรือ JavaScript ฝั่งผู้ใช้
+3. สำหรับการส่งจาก Agent ผ่าน API ให้สร้าง token จากการสุ่มแบบ cryptographic 32 ไบต์ในรูปแบบ hex 64 ตัวอักษร เก็บ token จริงใน secret store ของ Agent เท่านั้น ตั้ง Cloudflare Pages secret ชื่อ `SEO_AGENT_TOKEN_SHA256` เป็นค่า SHA-256 hex ของ token (ไม่ใช่ token จริง) โดยใช้ token คนละชุดสำหรับ Preview และ Production แล้ว Deploy ใหม่ ห้ามใส่ token จริงใน Git, URL, แชท หรือ JavaScript ฝั่งผู้ใช้
 4. Agent ที่ได้รับ token ผ่านระบบจัดเก็บค่าลับของตัวเอง POST JSON ไปยัง `/api/seo-agent/drafts` ด้วย header Authorization: Bearer <token> และ Content-Type: application/json. API นี้สร้างฉบับร่างเท่านั้น ไม่มีสิทธิ์แก้บทความเดิมหรือเผยแพร่โดยตรง
 5. ตรวจสอบฉบับร่างและภาพในหลังบ้าน กดบันทึกและเผยแพร่ด้วยบัญชีผู้ดูแลที่ล็อกอินอยู่ จึงแสดงในหน้ารวมบทความและ sitemap
 

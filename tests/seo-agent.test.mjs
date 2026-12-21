@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { validatePackage, sanitizeRelatedLinks, getSeoDraft, listSeoDrafts } from "../functions/lib/seo-package.js";
-import { onRequestPost } from "../functions/api/seo-agent/drafts.js";
+import { onRequestPost, onRequestGet } from "../functions/api/seo-agent/drafts.js";
 import { onRequestGet as adminGet, onRequestPost as adminPost } from "../functions/api/admin/seo-drafts.js";
 import { onRequestPut } from "../functions/api/admin/articles.js";
 import { createSessionCookie } from "../functions/lib/auth.js";
@@ -22,8 +23,9 @@ class KV {
   }
 }
 const origin = "https://iphoneservicekpp.com";
-const token = "unit-test-token-only-not-for-production-123";
-const env = () => ({ SITE_CONTENT: new KV(), SEO_AGENT_TOKEN: token, ADMIN_PASSWORD: "unit-test-password", SESSION_SECRET: "unit-test-secret" });
+const token = "a".repeat(64); // unit test fixture only
+const verifier = createHash("sha256").update(token).digest("hex");
+const env = () => ({ SITE_CONTENT: new KV(), SEO_AGENT_TOKEN_SHA256: verifier, ADMIN_PASSWORD: "unit-test-password", SESSION_SECRET: "unit-test-secret" });
 const pack = () => ({
   version: 1, slug: "iphone-ios-issue", title: "iPhone หลังอัปเดต iOS", category: "ซ่อม iPhone",
   excerpt: "ตรวจสอบอาการก่อนซ่อม", metaDescription: "ตรวจวิเคราะห์ก่อนล้างเครื่อง",
@@ -43,7 +45,10 @@ test("validates draft, drops arbitrary external links and rejects fake image", (
 test("bearer API creates a draft only and rejects unauthorized and duplicate", async () => {
   const e = env();
   assert.equal((await onRequestPost({ request: req(pack(), "wrong"), env: e })).status, 401);
-  assert.equal((await onRequestPost({ request: req(pack()), env: { ...e, SEO_AGENT_TOKEN: "" } })).status, 401);
+  assert.equal((await onRequestPost({ request: req(pack()), env: { ...e, SEO_AGENT_TOKEN_SHA256: "" } })).status, 401);
+  assert.equal((await onRequestPost({ request: req(pack(), verifier), env: e })).status, 401);
+  assert.equal((await onRequestGet({ request: new Request(origin + "/api/seo-agent/drafts", {headers: {authorization: "Bearer " + token}}), env: e })).status, 200);
+  assert.equal((await onRequestGet({ request: new Request(origin + "/api/seo-agent/drafts"), env: e })).status, 401);
   assert.equal((await onRequestPost({ request: req(pack()), env: e })).status, 201);
   assert.equal((await onRequestPost({ request: req(pack()), env: e })).status, 409);
   assert.equal(await e.SITE_CONTENT.get("article:iphone-ios-issue"), null);
