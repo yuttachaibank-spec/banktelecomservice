@@ -90,6 +90,12 @@
           <div class="article-list" id="articleList"><p class="hint">กำลังโหลดรายการ…</p></div>
         </section>
 
+        <section class="panel" id="seoAgentPanel">
+          <div class="section-title"><span>AI</span><div><h2>SEO Agent · ฉบับร่าง</h2><p>นำเข้าแพ็กบทความ SEO พร้อมภาพ WebP หรือเปิดฉบับร่างที่ Agent ส่งผ่าน API — ยังไม่เผยแพร่จนกดบันทึกและเผยแพร่</p></div></div>
+          <label class="file-button">นำเข้าแพ็ก SEO (.json)<input id="seoPackageFile" type="file" accept=".json,application/json"></label>
+          <div class="article-list" id="seoDraftList"><p class="hint">กำลังโหลดฉบับร่าง…</p></div>
+        </section>
+
         <form class="hidden" id="articleForm">
           <section class="panel">
             <div class="section-title"><span>1</span><div><h2>หัวข้อและ URL</h2><p>ตั้งชื่อให้ตรงกับอาการที่ลูกค้าค้นหา</p></div></div>
@@ -105,6 +111,10 @@
             <div class="image-preview" id="articleImagePreviewBox"><img id="articleImagePreview" alt="ตัวอย่างภาพบทความ"><span>ยังไม่มีรูปตัวอย่าง</span></div>
             <label class="file-button">เลือกรูปบทความจากมือถือ<input id="articleImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
             <label>คำอธิบายรูปสำหรับ Google<input id="articleImageAlt" maxlength="180" placeholder="อธิบายภาพ อุปกรณ์ และพื้นที่ให้บริการ"></label>
+            <div class="image-preview" id="galleryPreviewBox"><img id="galleryPreview" alt="ตัวอย่างภาพงานซ่อมเพิ่มเติม"><span>ยังไม่มีรูปประกอบเพิ่มเติม</span></div>
+            <label class="file-button">เพิ่มภาพงานซ่อมภาพที่ 2<input id="articleGalleryFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+            <label>คำอธิบายภาพที่ 2<input id="articleGalleryAlt" maxlength="180" placeholder="อธิบายสิ่งที่เห็นในภาพ"></label>
+            <button class="button ghost" id="removeGalleryButton" type="button">ลบภาพที่ 2</button>
           </section>
 
           <section class="panel">
@@ -120,6 +130,7 @@
               </select>
             </label>
           </section>
+          <section class="panel hidden" id="seoLinksPanel"><h2>Internal Link จาก SEO Agent</h2><div id="seoLinksList"></div></section>
           <div class="publish-bar">
             <button class="button preview" id="articlePreviewButton" type="button">ดูบทความ</button>
             <button class="button primary" id="saveArticleButton" type="submit">บันทึกและเผยแพร่</button>
@@ -136,7 +147,8 @@
       <label>การรับประกัน<input data-field="warranty" maxlength="120"></label>
     </article>
   </template>
-  <script type="module" src="./admin.js?v=2"></script>
+  <script type="module" src="./admin.js?v=seo-agent-1"></script>
 </body>
 </html>
+
 
