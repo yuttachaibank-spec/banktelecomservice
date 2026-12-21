@@ -6,6 +6,22 @@ const rowTemplate = $("#rowTemplate");
 let storedImage = null;
 let storedArticleImage = null;
 let currentArticle = null;
+let importedHeroFile = null;
+let importedGalleryFile = null;
+let storedGallery = null;
+let articleRelatedLinks = [];
+let activeDraftSlug = null;
+let previewUrls = [];
+
+function previewFile(file) {
+  const url = URL.createObjectURL(file);
+  previewUrls.push(url);
+  return url;
+}
+function releasePreviews() {
+  previewUrls.forEach((url) => URL.revokeObjectURL(url));
+  previewUrls = [];
+}
 let articleSlugTouched = false;
 
 function setStatus(message, type = "") {
@@ -119,15 +135,111 @@ function showArticleImage(url) {
 }
 
 async function uploadArticleImage(slug) {
-  const selected = $("#articleImageFile").files[0];
+  const selected = $("#articleImageFile").files[0] || importedHeroFile;
   if (!selected) return storedArticleImage;
   setStatus("กำลังย่อและอัปโหลดรูปบทความ…");
-  const optimized = await optimizeImage(selected);
+  const optimized = selected.type === "image/webp" && importedHeroFile === selected ? selected : await optimizeImage(selected);
   const form = new FormData();
   form.append("file", optimized);
   form.append("page", `article-${slug}`);
   const result = await api("/api/admin/media", { method: "POST", body: form });
   return { key: result.key, url: result.url, alt: $("#articleImageAlt").value.trim() };
+}
+
+function showGalleryImage(url) {
+  const box = $("#galleryPreviewBox");
+  box.classList.toggle("has-image", Boolean(url));
+  if (url) $("#galleryPreview").src = url;
+  else $("#galleryPreview").removeAttribute("src");
+}
+
+async function uploadGalleryImage(slug) {
+  const selected = $("#articleGalleryFile").files[0] || importedGalleryFile;
+  if (!selected) return storedGallery;
+  setStatus("กำลังอัปโหลดภาพประกอบ…");
+  const file = selected === importedGalleryFile ? selected : await optimizeImage(selected);
+  const form = new FormData();
+  form.append("file", file);
+  form.append("page", `article-${slug}`);
+  const result = await api("/api/admin/media", { method: "POST", body: form });
+  return { key: result.key, url: result.url, alt: $("#articleGalleryAlt").value.trim() };
+}
+
+function showRelatedLinks() {
+  const list = $("#seoLinksList");
+  list.replaceChildren();
+  for (const item of articleRelatedLinks) {
+    const p = document.createElement("p");
+    p.textContent = `${item.label} — ${item.path}`;
+    list.append(p);
+  }
+  $("#seoLinksPanel").classList.toggle("hidden", !articleRelatedLinks.length);
+}
+
+async function loadSeoDrafts() {
+  const result = await api("/api/admin/seo-drafts");
+  const list = $("#seoDraftList");
+  list.replaceChildren();
+  if (!result.drafts?.length) {
+    const text = document.createElement("p");
+    text.className = "hint";
+    text.textContent = "ยังไม่มีฉบับร่างจาก SEO Agent";
+    list.append(text);
+  }
+  for (const item of result.drafts || []) {
+    const row = document.createElement("div");
+    row.className = "article-list-item";
+    const label = document.createElement("span");
+    label.textContent = "ฉบับร่าง";
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "ตรวจสอบฉบับร่าง";
+    button.addEventListener("click", () => openSeoDraft(item.slug).catch((error) => setStatus(error.message, "error")));
+    row.append(label, title, button);
+    list.append(row);
+  }
+}
+function packageFile(image) {
+  return new File([Uint8Array.from(atob(image.dataBase64), (ch) => ch.charCodeAt(0))], image.filename, { type: "image/webp" });
+}
+async function openSeoDraft(slug) {
+  const { draft } = await api(`/api/admin/seo-drafts?slug=${encodeURIComponent(slug)}`);
+  fillArticleForm();
+  activeDraftSlug = draft.slug;
+  articleSlugTouched = true;
+  $("#articleTitle").value = draft.title;
+  $("#articleSlug").value = draft.slug;
+  $("#articleSlug").readOnly = true;
+  $("#articleCategory").value = draft.category;
+  $("#articleExcerpt").value = draft.excerpt;
+  $("#articleMeta").value = draft.metaDescription;
+  $("#articleBody").value = draft.body;
+  $("#articleServicePath").value = draft.servicePath;
+  articleRelatedLinks = draft.relatedLinks || [];
+  importedHeroFile = packageFile(draft.images[0]);
+  $("#articleImageAlt").value = draft.images[0].alt;
+  showArticleImage(previewFile(importedHeroFile));
+  if (draft.images[1]) {
+    importedGalleryFile = packageFile(draft.images[1]);
+    $("#articleGalleryAlt").value = draft.images[1].alt;
+    showGalleryImage(previewFile(importedGalleryFile));
+  }
+  showRelatedLinks();
+  setStatus("โหลดฉบับร่างแล้ว • ตรวจสอบข้อความและรูปภาพก่อนกดบันทึกและเผยแพร่", "success");
+}
+async function importSeoPackage(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 3 * 1024 * 1024) throw new Error("แพ็ก SEO ต้องมีขนาดไม่เกิน 3 MB");
+    setStatus("กำลังตรวจสอบและนำเข้าแพ็ก SEO…");
+    const result = await api("/api/admin/seo-drafts", { method: "POST", headers: { "content-type": "application/json" }, body: await file.text() });
+    await loadSeoDrafts();
+    await openSeoDraft(result.slug);
+  } catch (error) { setStatus(error.message, "error"); }
+  finally { event.target.value = ""; }
 }
 
 function collectRows() {
@@ -194,7 +306,7 @@ function switchMode(mode) {
   $("#contentForm").classList.toggle("hidden", articles);
   $("#articleEditor").classList.toggle("hidden", !articles);
   $("#pagePickerLabel").classList.toggle("hidden", articles);
-  if (articles) loadArticleList().catch((error) => setStatus(error.message, "error"));
+  if (articles) Promise.all([loadArticleList(), loadSeoDrafts()]).catch((error) => setStatus(error.message, "error"));
   else loadPage().catch((error) => setStatus(error.message, "error"));
 }
 
@@ -237,7 +349,17 @@ async function loadArticleList() {
 }
 
 function fillArticleForm(article = null) {
+  releasePreviews();
   currentArticle = article;
+  activeDraftSlug = null;
+  importedHeroFile = null;
+  importedGalleryFile = null;
+  storedGallery = article?.gallery?.[0] || null;
+  articleRelatedLinks = article?.relatedLinks || [];
+  $("#articleGalleryFile").value = "";
+  $("#articleGalleryAlt").value = storedGallery?.alt || "";
+  showGalleryImage(storedGallery?.url || "");
+  showRelatedLinks();
   storedArticleImage = article?.heroImage || null;
   articleSlugTouched = Boolean(article);
   $("#articleTitle").value = article?.title || "";
@@ -272,7 +394,13 @@ async function saveArticle(event) {
     const slug = slugify($("#articleSlug").value);
     if (!slug) throw new Error("กรุณากำหนด URL บทความ");
     $("#articleSlug").value = slug;
+    if (!currentArticle) {
+      const existing = await api(`/api/admin/articles?slug=${encodeURIComponent(slug)}`);
+      if (existing.article) throw new Error("มีบทความ URL นี้อยู่แล้ว กรุณาเปิดแก้ไขบทความเดิม");
+    }
     const heroImage = await uploadArticleImage(slug);
+    const galleryImage = await uploadGalleryImage(slug);
+    if (galleryImage) galleryImage.alt = $("#articleGalleryAlt").value.trim();
     if (heroImage) heroImage.alt = $("#articleImageAlt").value.trim();
     setStatus("กำลังบันทึกและเผยแพร่บทความ…");
     const result = await api("/api/admin/articles", {
@@ -287,13 +415,26 @@ async function saveArticle(event) {
         body: $("#articleBody").value,
         servicePath: $("#articleServicePath").value,
         heroImage,
+        gallery: galleryImage ? [galleryImage] : [],
+        relatedLinks: articleRelatedLinks,
+        createOnly: !currentArticle,
+        draftSlug: activeDraftSlug,
         publishedAt: currentArticle?.publishedAt,
       }),
     });
     currentArticle = result.article;
     storedArticleImage = result.article.heroImage;
+    storedGallery = result.article.gallery?.[0] || null;
+    importedHeroFile = null;
+    importedGalleryFile = null;
+    activeDraftSlug = null;
+    $("#articleImageFile").value = "";
+    $("#articleGalleryFile").value = "";
+    showArticleImage(storedArticleImage?.url || "");
+    showGalleryImage(storedGallery?.url || "");
+    releasePreviews();
     $("#articleSlug").readOnly = true;
-    await loadArticleList();
+    await Promise.all([loadArticleList(), loadSeoDrafts()]);
     setStatus("เผยแพร่บทความสำเร็จแล้ว", "success");
   } catch (error) {
     setStatus(error.message, "error");
@@ -341,7 +482,18 @@ $("#articlePreviewButton").addEventListener("click", () => {
 });
 $("#articleImageFile").addEventListener("change", (event) => {
   const file = event.target.files[0];
-  if (file) showArticleImage(URL.createObjectURL(file));
+  if (file) { importedHeroFile = null; showArticleImage(previewFile(file)); }
+});
+$("#seoPackageFile").addEventListener("change", importSeoPackage);
+$("#articleGalleryFile").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  if (file) { importedGalleryFile = null; showGalleryImage(previewFile(file)); }
+});
+$("#removeGalleryButton").addEventListener("click", () => {
+  importedGalleryFile = null; storedGallery = null;
+  $("#articleGalleryFile").value = "";
+  $("#articleGalleryAlt").value = "";
+  showGalleryImage("");
 });
 $("#addRowButton").addEventListener("click", () => addServiceRow());
 $("#contentForm").addEventListener("submit", saveContent);
@@ -356,4 +508,5 @@ checkSession().catch((error) => {
   $("#setupWarning").textContent = error.message;
   $("#setupWarning").classList.remove("hidden");
 });
+
 
