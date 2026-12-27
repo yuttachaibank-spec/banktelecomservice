@@ -552,7 +552,10 @@
   ]
 }
 </script>
-</head>
+<style>
+.yr{color:#151515;padding-block:36px;scroll-margin-top:85px}.yrtop,.yrgrid,.yrissues{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.yrtop img{width:100%;aspect-ratio:1.48;object-fit:cover;border-radius:20px}.yr h1{font-size:clamp(30px,3.3vw,48px);line-height:1.2;margin:16px 0}.yr h2{font-size:25px;margin:30px 0 12px}.yrbuttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.yrbuttons a,.yrbar a{padding:13px 18px;border:2px solid #ffca08;border-radius:12px;color:black;font-weight:700;text-align:center}.yrbuttons a:first-child,.yrbar a:last-child{background:#ffca08}.yrgrid{grid-template-columns:repeat(4,1fr)}.yrgrid a,.yrissues details{border:1px solid #ddd;border-radius:14px;padding:18px;color:#161616}.yrgrid a{display:grid;justify-items:center;gap:10px;font-weight:700}.yrgrid a:hover,.yrissues details[open]{background:#fff7d7;border-color:#ffc400}.yrissues{grid-template-columns:repeat(3,1fr);align-items:start}.yrissues summary{cursor:pointer;font-weight:700}.yrissues a{display:inline-block;padding:12px 12px 0 0;text-decoration:underline;color:#222}.yrbar{display:none}
+@media(max-width:780px){.yr{padding-block:22px}.yrtop,.yrissues{grid-template-columns:100%}.yrgrid,.yrbar{grid-template-columns:repeat(2,1fr);gap:8px}.yrbuttons a{flex:auto}.float{display:none!important}.yrbar{display:grid;position:fixed;bottom:0;left:0;right:0;background:white;z-index:60;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}.yrbar a:first-child{background:#087c3e;color:white;border-color:#087c3e}body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}}
+</style></head>
 <body>
 
 <!-- SVG icon sprite -->
@@ -595,48 +598,15 @@
 </header>
 
 <!-- HERO -->
-<section class="hero" id="home">
-  <div class="wrap">
-    <div>
-      <span class="hero-badge"><span class="dot"></span> เปิดบริการ • เซเว่นบ้านใหม่–ท่าขุนราม</span>
-      <h1>ศูนย์บริการซ่อมผลิตภัณฑ์ <span class="hl">Apple กำแพงเพชร</span><br>iPhone • iPad • MacBook • Apple Watch</h1>
-      <p class="lead">ร้านซ่อมอุปกรณ์ Apple โดยช่างอิสระ เปลี่ยนจอ เปลี่ยนแบต ซ่อมบอร์ด และกู้ข้อมูล ตรวจเช็กพร้อมแจ้งราคาก่อนซ่อม โดยทีมช่างประสบการณ์ด้านงานซ่อมไอทีมากกว่า 10 ปี</p>
-      <div class="hero-cta">
-        <a href="tel:0925417994" class="btn btn-primary">📞 โทรเลย 092-541-7994</a>
-        <a href="https://line.me/ti/p/~0960892797" class="btn btn-line">💬 แชทไลน์ 0960892797</a>
-      </div>
-      <div class="hero-stats">
-        <div><div class="num">10+</div><div class="lbl">ปีประสบการณ์</div></div>
-        <div><div class="num">ทุกรุ่น</div><div class="lbl">iPhone • Android</div></div>
-        <div><div class="num">รับประกัน</div><div class="lbl">ตามประเภทงานซ่อม</div></div>
-      </div>
-    </div>
-    <div class="hero-slider" id="heroSlider">
-      <div class="slide s1 active">
-        <img src="images/hero-iphone.webp" alt="รับซ่อม iPhone ทุกรุ่น" loading="eager">
-        <div class="cap"><div class="name">iPhone 17</div><div class="tag">เปลี่ยนจอ • แบต • ซ่อมบอร์ด</div></div>
-      </div>
-      <div class="slide s2">
-        <img src="images/hero-ipad.webp" alt="รับซ่อม iPad ทุกรุ่น" loading="lazy">
-        <div class="cap"><div class="name">iPad</div><div class="tag">เปลี่ยนจอ • แบต • ลอกกระจก</div></div>
-      </div>
-      <div class="slide s3">
-        <img src="images/hero-watch.webp" alt="รับซ่อม Apple Watch" loading="lazy">
-        <div class="cap"><div class="name">Apple Watch</div><div class="tag">เปลี่ยนจอกระจก • เปลี่ยนแบต</div></div>
-      </div>
-      <div class="slide s4">
-        <img src="images/hero-macbook.webp" alt="รับซ่อม MacBook ทุกรุ่น" loading="lazy">
-        <div class="cap"><div class="name">MacBook</div><div class="tag">เปลี่ยนจอ • แบต • ลงเครื่อง</div></div>
-      </div>
-      <div class="slider-dots">
-        <button class="active" data-i="0" aria-label="iPhone"></button>
-        <button data-i="1" aria-label="iPad"></button>
-        <button data-i="2" aria-label="Apple Watch"></button>
-        <button data-i="3" aria-label="MacBook"></button>
-      </div>
-    </div>
-
-  </div>\r\n</section>
+<section id="home" class="wrap yr">
+<div class="yrtop"><div><b>ใหญ่ไอทีเซอร์วิส · บ้านใหม่–ท่าขุนราม</b>
+<h1>ซ่อม iPhone, iPad และ MacBook<br>ในกำแพงเพชร</h1>
+<p>ช่างอิสระตรวจเช็กฟรี แจ้งราคาก่อนซ่อม</p>
+<div class="yrbuttons"><a href="https://line.me/ti/p/~0960892797">ส่งรูปอาการทาง LINE</a><a href="https://maps.app.goo.gl/ACBUesAWJ8fCGt9X6">ดูแผนที่ร้าน</a></div></div>
+<img fetchpriority="high" src="images/iphone-board-repair-thakhunram-kamphaengphet.webp" alt="ภาพจำลองการตรวจบอร์ด iPhone ด้วยกล้องจุลทรรศน์"></div>
+<h2>เลือกบริการตามอุปกรณ์</h2><div class="yrgrid"><a href="iphone-repair/"><svg class="ico" aria-hidden="true" style="width:40px;height:40px;"><use href="#i-screen"/></svg>iPhone</a><a href="ipad-repair/"><svg class="ico" aria-hidden="true" style="width:40px;height:40px;transform:scaleX(1.24)"><use href="#i-screen"/></svg>iPad</a><a href="macbook-repair/"><svg class="ico" aria-hidden="true" style="width:40px;height:40px;"><use href="#i-laptop"/></svg>MacBook</a><a href="apple-watch-airpods/"><svg class="ico" aria-hidden="true" style="width:40px;height:40px;"><use href="#i-watch"/></svg>Apple Watch</a></div>
+<h2>อาการที่พบบ่อย</h2><div class="yrissues"><details><summary>จอแตก</summary><p>ภาพยังชัดและสัมผัสได้หรือไม่? ส่งรูปจอให้ช่างประเมินว่าลอกกระจกได้ไหม</p><a href="iphone-repair/">iPhone ›</a><a href="ipad-repair/">iPad ›</a><a href="macbook-repair/">MacBook ›</a></details><details><summary>ชาร์จไม่เข้า</summary><p>แจ้งรุ่นและบอกว่าเสียบสายแล้วมีสัญลักษณ์ชาร์จขึ้นหรือไม่</p><a href="iphone-repair/">iPhone ›</a><a href="ipad-repair/">iPad ›</a><a href="macbook-repair/">MacBook ›</a></details><details><summary>เปิดไม่ติด</summary><p>แจ้งช่างว่าเครื่องเคยตกหรือโดนน้ำไหม และมีข้อมูลสำคัญที่ต้องเก็บหรือไม่</p><a href="iphone-repair/">iPhone ›</a><a href="ipad-repair/">iPad ›</a><a href="macbook-repair/">MacBook ›</a></details></div>
+</section><div class="yrbar"><a href="https://line.me/ti/p/~0960892797">แชท LINE</a><a href="tel:0925417994">โทรหาร้าน</a></div>
 
 <!-- TRUST -->
 <div class="trust">
