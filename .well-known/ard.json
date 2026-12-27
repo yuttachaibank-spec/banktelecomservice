@@ -1,0 +1,81 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:iphoneservicekpp.com:guides:shop",
+      "displayName": "ใหญ่ไอทีเซอร์วิส กำแพงเพชร",
+      "type": "application/json",
+      "description": "ข้อมูลและลิงก์ของร้านใหญ่ไอทีเซอร์วิส กำแพงเพชร สำหรับผู้สอบถามเรื่องใหญ่ไอทีเซอร์วิส กำแพงเพชร",
+      "representativeQueries": [
+        "ร้านใหญ่ไอทีอยู่ตรงไหน",
+        "ติดต่อช่างซ่อมในกำแพงเพชรอย่างไร"
+      ],
+      "data": {
+        "name": "ใหญ่ไอทีเซอร์วิส กำแพงเพชร",
+        "telephone": "+66925417994",
+        "address": "161 บ้านใหม่สุวรรณภูมิ ต.ท่าขุนราม อ.เมืองกำแพงเพชร จ.กำแพงเพชร 62000",
+        "references": [
+          "https://iphoneservicekpp.com/",
+          "https://iphoneservicekpp.com/repair-team/",
+          "https://iphoneservicekpp.com/repair-warranty/"
+        ]
+      }
+    },
+    {
+      "identifier": "urn:air:iphoneservicekpp.com:guides:iphone",
+      "displayName": "บริการซ่อม iPhone",
+      "type": "application/json",
+      "description": "ข้อมูลและลิงก์ของร้านใหญ่ไอทีเซอร์วิส กำแพงเพชร สำหรับผู้สอบถามเรื่องบริการซ่อม iPhone",
+      "representativeQueries": [
+        "จอ iPhone ขาวหรือเขียวตรวจอย่างไร",
+        "เปลี่ยนแบต iPhone ที่กำแพงเพชรได้ที่ไหน"
+      ],
+      "data": {
+        "name": "บริการซ่อม iPhone",
+        "telephone": "+66925417994",
+        "references": [
+          "https://iphoneservicekpp.com/iphone-repair/",
+          "https://iphoneservicekpp.com/iphone-13-14-pro-white-green-screen-repair/",
+          "https://iphoneservicekpp.com/iphone-battery-health-bms-transfer/"
+        ]
+      }
+    },
+    {
+      "identifier": "urn:air:iphoneservicekpp.com:guides:ipad",
+      "displayName": "บริการซ่อม iPad",
+      "type": "application/json",
+      "description": "ข้อมูลและลิงก์ของร้านใหญ่ไอทีเซอร์วิส กำแพงเพชร สำหรับผู้สอบถามเรื่องบริการซ่อม iPad",
+      "representativeQueries": [
+        "iPad ชาร์จไม่เข้าต้องตรวจอะไร",
+        "iPad จอม่วงแล้วรีสตาร์ตทำอย่างไร"
+      ],
+      "data": {
+        "name": "บริการซ่อม iPad",
+        "telephone": "+66925417994",
+        "references": [
+          "https://iphoneservicekpp.com/ipad-repair/",
+          "https://iphoneservicekpp.com/ipad-charge-port/",
+          "https://iphoneservicekpp.com/ipad-purple-restart/"
+        ]
+      }
+    },
+    {
+      "identifier": "urn:air:iphoneservicekpp.com:guides:macbook",
+      "displayName": "บริการซ่อม MacBook",
+      "type": "application/json",
+      "description": "ข้อมูลและลิงก์ของร้านใหญ่ไอทีเซอร์วิส กำแพงเพชร สำหรับผู้สอบถามเรื่องบริการซ่อม MacBook",
+      "representativeQueries": [
+        "MacBook เปิดไม่ติดต้องตรวจอะไร",
+        "MacBook ชาร์จไม่เข้าให้ช่างตรวจที่ไหน"
+      ],
+      "data": {
+        "name": "บริการซ่อม MacBook",
+        "telephone": "+66925417994",
+        "references": [
+          "https://iphoneservicekpp.com/macbook-repair/",
+          "https://iphoneservicekpp.com/macbook-wont-turn-on-kamphaeng-phet/",
+          "https://iphoneservicekpp.com/macbook-not-charging-kamphaeng-phet/"
+        ]
+      }
+    }
+  ]
+}
