@@ -555,7 +555,18 @@
 <style>
 .yr{color:#151515;padding-block:36px;scroll-margin-top:85px}.yrtop,.yrgrid,.yrissues{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.yrtop img{width:100%;aspect-ratio:1.48;object-fit:cover;border-radius:20px}.yr h1{font-size:clamp(30px,3.3vw,48px);line-height:1.2;margin:16px 0}.yr h2{font-size:25px;margin:30px 0 12px}.yrbuttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.yrbuttons a,.yrbar a{padding:13px 18px;border:2px solid #ffca08;border-radius:12px;color:black;font-weight:700;text-align:center}.yrbuttons a:first-child,.yrbar a:last-child{background:#ffca08}.yrgrid{grid-template-columns:repeat(4,1fr)}.yrgrid a,.yrissues details{border:1px solid #ddd;border-radius:14px;padding:18px;color:#161616}.yrgrid a{display:grid;justify-items:center;gap:10px;font-weight:700}.yrgrid a:hover,.yrissues details[open]{background:#fff7d7;border-color:#ffc400}.yrissues{grid-template-columns:repeat(3,1fr);align-items:start}.yrissues summary{cursor:pointer;font-weight:700}.yrissues a{display:inline-block;padding:12px 12px 0 0;text-decoration:underline;color:#222}.yrbar{display:none}
 @media(max-width:780px){.yr{padding-block:22px}.yrtop,.yrissues{grid-template-columns:100%}.yrgrid,.yrbar{grid-template-columns:repeat(2,1fr);gap:8px}.yrbuttons a{flex:auto}.float{display:none!important}.yrbar{display:grid;position:fixed;bottom:0;left:0;right:0;background:white;z-index:60;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}.yrbar a:first-child{background:#087c3e;color:white;border-color:#087c3e}body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}}
-</style><style>#gallery{scroll-margin-top:80px}.casegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px;margin:14px 0 34px}.casegrid a{background:white;border:1px solid #ddd;border-radius:18px;overflow:hidden;color:#181818}.casegrid img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#f5f5f7}.casegrid:last-child img{aspect-ratio:3/2}.casegrid span{display:block;padding:12px;font-weight:600;border-top:4px solid #ffca08}.casegrid a:hover{border-color:#ffca08}@media(max-width:550px){.casegrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.casegrid span{font-size:14px;padding:8px}.casegrid:last-child{grid-template-columns:100%}}</style></head>
+</style><style>#gallery{scroll-margin-top:80px}.casegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px;margin:14px 0 34px}.casegrid a{background:white;border:1px solid #ddd;border-radius:18px;overflow:hidden;color:#181818}.casegrid img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#f5f5f7}.casegrid:last-child img{aspect-ratio:3/2}.casegrid span{display:block;padding:12px;font-weight:600;border-top:4px solid #ffca08}.casegrid a:hover{border-color:#ffca08}@media(max-width:550px){.casegrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.casegrid span{font-size:14px;padding:8px}.casegrid:last-child{grid-template-columns:100%}}</style><style>
+html:has(#repairViewer[open]){overflow:hidden}
+#repairViewer{position:fixed;inset:0;margin:auto;width:min(94vw,880px);max-height:94vh;max-height:94dvh;border:0;padding:0;border-radius:18px;color:white;background:#161616}
+#repairViewer::backdrop{background:rgba(0,0,0,.82)}
+#repairViewer img{display:block;width:100%;height:60vh;height:60dvh;object-fit:contain;touch-action:pan-y pinch-zoom}
+#repairViewer figcaption{text-align:center;padding:10px 12px 0;line-height:1.4}
+.rvControls{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.rvControls button,.rvControls a{font:inherit;color:white;background:transparent;cursor:pointer;border:0;min-height:44px;padding:9px 13px;border-radius:14px}
+.rvControls button[data-next],.rvControls button[data-prev]{background:#ffca08;color:#141414;font-weight:600}
+.nav-links{max-height:calc(100dvh - 72px);overflow-y:auto}
+@media(max-width:780px){.nav-links{max-height:calc(100dvh - 155px)}.yrgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.yrgrid a{padding:14px 4px}.casegrid a{min-width:0;overflow-wrap:anywhere}}
+</style></head>
 <body>
 
 <!-- SVG icon sprite -->
@@ -1052,5 +1063,37 @@
   })();
 </script>
 
-</body>
+<dialog id="repairViewer" aria-label="ภาพผลงานซ่อม"><div><div class="rvControls"><a target="_blank" rel="noopener">เปิดภาพเต็ม</a><button type="button" data-close>ปิด ×</button></div><figure><img alt=""><figcaption aria-live="polite"></figcaption></figure><div class="rvControls"><button type="button" data-prev>‹ ก่อนหน้า</button><button type="button" data-next>ถัดไป ›</button></div></div></dialog>
+<script>(()=>{
+const box=document.getElementById('repairViewer'), links=Array.from(document.querySelectorAll('#gallery .casegrid a'));
+if(!box.showModal || !links.length)return;
+const photo=box.querySelector('img'),caption=box.querySelector('figcaption');
+let index=0,start=null;
+function show(i){
+ index=(i+links.length)%links.length;
+ const link=links[index];
+ photo.alt=link.querySelector('img').alt;
+ photo.src=link.href;
+ caption.textContent=(index+1)+' / '+links.length+' · '+photo.alt;
+ box.querySelector('a').href=link.href;
+}
+links.forEach((a,i)=>a.addEventListener('click',e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
+ e.preventDefault();show(i);box.showModal();
+}));
+box.querySelector('[data-close]').onclick=()=>box.close();
+box.querySelector('[data-prev]').onclick=()=>show(index-1);
+box.querySelector('[data-next]').onclick=()=>show(index+1);
+box.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1))}
+});
+box.onclick=e=>{if(e.target===box)box.close()};
+photo.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+photo.addEventListener('touchcancel',()=>start=null);
+photo.addEventListener('touchend',e=>{
+ if(!start)return;
+ const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+ start=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)show(index+(dx<0?1:-1));
+},{passive:true});
+})();</script></body>
 </html>
