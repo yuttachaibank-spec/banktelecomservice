@@ -31,7 +31,7 @@
     h1,h2,h3{line-height:1.35;text-wrap:balance}
     h1{font-size:clamp(2rem,5.6vw,3.6rem);max-width:18ch}
     h2{font-size:clamp(1.45rem,4vw,2.15rem);margin-bottom:14px}
-    h3{font-size:1.08rem;margin-bottom:8px}
+    h3,#battery-safety{font-size:1.08rem;margin-bottom:8px}
     .lead{max-width:62ch;margin-top:14px;color:var(--muted)}
     .actions,.province-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
     .button,.province-list a{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--line);border-radius:12px;font-weight:650;text-decoration:none}
@@ -71,14 +71,14 @@
       <a class="button" href="#cost">ค่าส่งและระยะเวลา</a>
     </nav>
     <aside class="notice" aria-labelledby="battery-safety">
-      <h3 id="battery-safety">กรณีสงสัยว่าแบตเตอรี่เสียหาย</h3>
+      <h2 id="battery-safety">กรณีสงสัยว่าแบตเตอรี่เสียหาย</h2>
       <p>หากแบตบวม เครื่องร้อนผิดปกติ หรือมีรอยไหม้ ให้งดส่งพัสดุทั่วไปและติดต่อร้านก่อน สำหรับอุปกรณ์ที่มีแบตเตอรี่ในตัว ให้ตรวจว่าขนส่งรับประเภทสินค้านี้ในเส้นทางที่เลือกก่อนฝากส่ง</p>
     </aside>
     <section class="block" aria-labelledby="packing">
       <h2 id="packing">วิธีแพ็กโทรศัพท์ส่งซ่อม 4 ขั้นตอน</h2>
       <figure>
         <img src="/images/phone-packing-yai-it.webp"
-          srcset="/images/phone-packing-yai-it-768.webp 768w, /images/phone-packing-yai-it.webp 1536w"
+          srcset="/images/phone-packing-yai-it-660.webp 660w, /images/phone-packing-yai-it-768.webp 768w, /images/phone-packing-yai-it.webp 1536w"
           sizes="(max-width: 1016px) calc(100vw - 36px), 980px"
           width="1536" height="1024" decoding="async"
           alt="ภาพจำลองสี่ขั้นตอน ปิดเครื่อง ห่อโทรศัพท์ด้วยกันกระแทก ใส่กล่องที่มีวัสดุรองรอบเครื่อง และนำกล่องปิดผนึกไปฝากส่ง">
@@ -105,7 +105,7 @@
       <h2 id="receiving">ร้านรับเครื่องและส่งกลับอย่างไร</h2>
       <figure style="margin-top:16px">
         <img src="/images/yai-it-mail-in-unboxing.webp"
-          srcset="/images/yai-it-mail-in-unboxing-480.webp 480w, /images/yai-it-mail-in-unboxing-768.webp 768w, /images/yai-it-mail-in-unboxing-1080.webp 1080w, /images/yai-it-mail-in-unboxing.webp 1536w"
+          srcset="/images/yai-it-mail-in-unboxing-480.webp 480w, /images/yai-it-mail-in-unboxing-660.webp 660w, /images/yai-it-mail-in-unboxing-768.webp 768w, /images/yai-it-mail-in-unboxing-1080.webp 1080w, /images/yai-it-mail-in-unboxing.webp 1536w"
           sizes="auto, (max-width: 1016px) calc(100vw - 36px), 980px" width="1536" height="1024" loading="lazy" decoding="async" fetchpriority="low" alt="ภาพจำลองบริการส่งซ่อม iPhone iPad และ MacBook ช่างเปิดกล่องโทรศัพท์ที่ห่อกันกระแทก มีกล้องตั้งถ่ายขั้นตอนรับเครื่อง">
         <figcaption>ภาพจำลองบริการเปิดใหม่ของใหญ่ไอทีเซอร์วิส • หากต้องการคลิปแกะกล่อง โปรดนัดกับร้านก่อนส่งเครื่อง</figcaption>
       </figure>
