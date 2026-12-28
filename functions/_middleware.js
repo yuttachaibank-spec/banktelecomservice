@@ -1,6 +1,17 @@
 import { escapeHtml } from "./lib/http.js";
 
 const EDITABLE_PATHS = new Set(["/", "/iphone-repair/", "/ipad-repair/", "/macbook-repair/", "/apple-watch-airpods/", "/articles/"]);
+const LEGACY_IPHONE_HERO = "/media/-iphone-repair-/1796956162324-e9001b43-f387-473a-a1fe-81594b714370.webp";
+
+function heroImageForPage(path, image) {
+  if (path !== "/iphone-repair/" || image?.url !== LEGACY_IPHONE_HERO) return image;
+  return {
+    ...image,
+    url: "/images/iphone-service-hero-1200.webp",
+    srcset: "/images/iphone-service-hero-672.webp 672w, /images/iphone-service-hero-1200.webp 1200w",
+    sizes: "(max-width: 620px) calc(100vw - 28px), (max-width: 760px) calc(100vw - 40px), (max-width: 980px) 720px, (max-width: 1200px) calc(47.5vw - 45.6px), 525px",
+  };
+}
 
 function pagePath(url) {
   const path = new URL(url).pathname;
@@ -71,8 +82,10 @@ class HeroImageHandler {
     if (!this.image?.url) return;
     element.setAttribute("src", this.image.url);
     element.setAttribute("alt", this.image.alt || "ภาพบริการซ่อมของใหญ่ไอทีเซอร์วิส กำแพงเพชร");
-    element.removeAttribute("srcset");
-    element.removeAttribute("sizes");
+    for (const attribute of ["srcset", "sizes"]) {
+      if (this.image[attribute]) element.setAttribute(attribute, this.image[attribute]);
+      else element.removeAttribute(attribute);
+    }
   }
 }
 
@@ -89,7 +102,8 @@ export async function onRequest(context) {
   const response = await context.next();
   if (!response.headers.get("content-type")?.includes("text/html")) return response;
   const origin = new URL(request.url).origin;
-  const imageUrl = content?.heroImage?.url ? new URL(content.heroImage.url, origin).href : "";
+  const heroImage = heroImageForPage(path, content?.heroImage);
+  const imageUrl = heroImage?.url ? new URL(heroImage.url, origin).href : "";
   let rewriter = new HTMLRewriter();
   if (content?.title) rewriter = rewriter.on("title", new TextHandler(content.title));
   if (content?.metaDescription) rewriter = rewriter.on('meta[name="description"]', new AttributeHandler("content", content.metaDescription));
@@ -100,11 +114,11 @@ export async function onRequest(context) {
   }
   if (content?.heroTitle) rewriter = rewriter.on(".hero h1", new HtmlHandler(highlightedTitle(content.heroTitle, content.highlightText)));
   if (content?.lead) rewriter = rewriter.on(".hero .lead", new TextHandler(content.lead));
-  if (content?.heroImage?.url) {
-    rewriter = rewriter.on(".hero .hero-photo", new HeroImageHandler(content.heroImage));
-    rewriter = rewriter.on(".hero-slider .slide:first-child img", new HeroImageHandler(content.heroImage));
+  if (heroImage?.url) {
+    rewriter = rewriter.on(".hero .hero-photo", new HeroImageHandler(heroImage));
+    rewriter = rewriter.on(".hero-slider .slide:first-child img", new HeroImageHandler(heroImage));
     rewriter = rewriter.on('meta[property="og:image"]', new AttributeHandler("content", imageUrl));
-    rewriter = rewriter.on('meta[property="og:image:alt"]', new AttributeHandler("content", content.heroImage.alt));
+    rewriter = rewriter.on('meta[property="og:image:alt"]', new AttributeHandler("content", heroImage.alt));
   }
   if (Array.isArray(content?.serviceRows) && content.serviceRows.length) {
     rewriter = rewriter.on(".service-table tbody", new HtmlHandler(serviceRowsHtml(content.serviceRows)));
